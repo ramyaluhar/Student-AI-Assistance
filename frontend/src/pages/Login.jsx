@@ -225,6 +225,7 @@ const Login = () => {
               </span>
 
             </div>
+  
 
           </div>
 
@@ -233,6 +234,8 @@ const Login = () => {
           </p>
 
         </div>
+      </div>
+
         
     </div>
   );
