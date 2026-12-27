@@ -231,7 +231,7 @@ const Login = () => {
             </span>
 
             {/* Jay */}
-            <div className="flex flex-col items-center">
+            {/* <div className="flex flex-col items-center">
 
               <img
                 src="/jay-photo.png"
