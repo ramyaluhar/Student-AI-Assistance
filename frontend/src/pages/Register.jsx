@@ -628,25 +628,6 @@ const Register = () => {
 
                 </div>
 
-                <span className="text-gray-300 dark:text-gray-700">
-                  ×
-                </span>
-
-                {/* Jay */}
-                <div className="flex flex-col items-center">
-
-                  <img
-                    src="/jay-photo.png"
-                    alt="Jay Makwana"
-                    className="w-24 h-24 object-contain"
-                  />
-
-                  <span className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
-                    Jay Makwana
-                  </span>
-
-                </div>
-
               </div>
 
               <p className="mt-4 text-[11px] text-gray-400 dark:text-gray-600">
