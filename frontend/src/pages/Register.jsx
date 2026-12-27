@@ -316,7 +316,7 @@ const Register = () => {
                   <input
                     type="text"
                     className="input-field !pl-12"
-                    placeholder="Jay Patel"
+                    placeholder="Keval Dhanani"
                     value={form.name}
                     onChange={(e) =>
                       setForm({
