@@ -226,7 +226,7 @@ const Login = () => {
 
             </div>
 
-            <span className="text-gray-300 dark:text-gray-700">
+            {/* <span className="text-gray-300 dark:text-gray-700">
               ×
             </span>
 
@@ -243,7 +243,7 @@ const Login = () => {
                 Jay Makwana
               </span>
 
-            </div>
+            </div> */}
 
           </div>
 
