@@ -112,10 +112,10 @@ const sendMessage = asyncHandler(async (req, res) => {
   // Send request to Gemini
   // ---------------------------------------------------------
 
-  const model = getModel(SYSTEM_PROMPT);
+  //const model = getModel(SYSTEM_PROMPT);
 
-  const result = await withRetry(() =>
-  model.startChat({ history }).sendMessage(currentMessage.parts[0].text)
+  const result = await withRetry((name) =>
+  getModel(SYSTEM_PROMPT, name).startChat({ history }).sendMessage(currentMessage.parts[0].text)
 );
 
   const aiText = result.response.text();
