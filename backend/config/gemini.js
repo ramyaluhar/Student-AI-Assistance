@@ -23,8 +23,8 @@ const withRetry = async (fn) => {
 };
 
 const generateText = (prompt, systemInstruction) =>
-  withRetry(async () => {
-    const result = await getModel(systemInstruction).generateContent(prompt);
+  withRetry(async (name) => {
+    const result = await getModel(systemInstruction, name).generateContent(prompt);
     return result.response.text();
   });
 
