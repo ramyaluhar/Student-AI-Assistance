@@ -3,7 +3,7 @@
 
 const asyncHandler = require('express-async-handler');
 const Chat = require('../models/Chat');
-const { getModel } = require('../config/gemini');
+const { getModel, withRetry } = require('../config/gemini');
 
 const SYSTEM_PROMPT = `You are an AI Study Assistant helping a college engineering student.
 Be concise, clear, and educational. Use simple language, examples, and step-by-step
@@ -114,13 +114,9 @@ const sendMessage = asyncHandler(async (req, res) => {
 
   const model = getModel(SYSTEM_PROMPT);
 
-  const convo = model.startChat({
-    history,
-  });
-
-  const result = await convo.sendMessage(
-    currentMessage.parts[0].text
-  );
+  const result = await withRetry(() =>
+  model.startChat({ history }).sendMessage(currentMessage.parts[0].text)
+);
 
   const aiText = result.response.text();
 
