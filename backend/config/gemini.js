@@ -1,43 +1,37 @@
-// config/gemini.js
-// Central wrapper around the Google Gemini Generative AI SDK.
-// All AI-powered features (Chat, Summarizer, Quiz Generator, Flashcards)
-// funnel through this single client so the model/version is configured once.
-
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-if (!process.env.GEMINI_API_KEY) {
-  console.warn('⚠️  GEMINI_API_KEY is not set. AI features will fail until it is configured in .env');
-}
-
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+const getModel = (systemInstruction) =>
+  genAI.getGenerativeModel(
+    { model: MODEL_NAME, systemInstruction },
+    { timeout: 30000 }
+  );
 
-/**
- * Returns a configured generative model instance.
- * @param {object} systemInstruction - optional system prompt to steer the model's behaviour
- */
-const getModel = (systemInstruction) => {
-  return genAI.getGenerativeModel({
-    model: MODEL_NAME,
-    systemInstruction: systemInstruction || undefined,
-  });
-};
-
-/**
- * Generic helper to call Gemini with a plain text prompt and return plain text.
- * Centralizes error handling so controllers stay clean.
- */
-const generateText = async (prompt, systemInstruction) => {
-  try {
-    const model = getModel(systemInstruction);
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    return response.text();
-  } catch (error) {
-    console.error('Gemini API error:', error.message);
-    throw new Error('AI generation failed. Please check your API key and try again.');
+const withRetry = async (fn, retries = 1) => {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (error) {
+      const { status } = error;
+      console.error('Gemini error:', status, error.message);
+      const temporary = !status || status === 429 || status >= 500;
+      if (temporary && i < retries) {
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      if (status === 429) throw new Error('AI limit reached. Please try again later.');
+      if (temporary) throw new Error('AI is busy or slow. Please try again.');
+      throw new Error('AI setup error. Check the server logs.');
+    }
   }
 };
 
-module.exports = { genAI, getModel, generateText };
+const generateText = (prompt, systemInstruction) =>
+  withRetry(async () => {
+    const result = await getModel(systemInstruction).generateContent(prompt);
+    return result.response.text();
+  });
+
+module.exports = { genAI, getModel, generateText, withRetry };
