@@ -3,27 +3,21 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
-const getModel = (systemInstruction) =>
-  genAI.getGenerativeModel(
-    { model: MODEL_NAME, systemInstruction },
-    { timeout: 30000 }
-  );
+const BACKUP_MODEL = 'gemini-3.8-flash';
 
-const withRetry = async (fn, retries = 1) => {
-  for (let i = 0; ; i++) {
+const getModel = (systemInstruction, model = MODEL_NAME) =>
+  genAI.getGenerativeModel({ model, systemInstruction }, { timeout: 30000 });
+
+const withRetry = async (fn) => {
+  const models = [MODEL_NAME, BACKUP_MODEL];
+  for (let i = 0; i < models.length; i++) {
     try {
-      return await fn();
+      return await fn(models[i]);
     } catch (error) {
-      const { status } = error;
-      console.error('Gemini error:', status, error.message);
-      const temporary = !status || status === 429 || status >= 500;
-      if (temporary && i < retries) {
-        await new Promise((r) => setTimeout(r, 2000));
-        continue;
-      }
-      if (status === 429) throw new Error('AI limit reached. Please try again later.');
-      if (temporary) throw new Error('AI is busy or slow. Please try again.');
-      throw new Error('AI setup error. Check the server logs.');
+      console.error('Gemini error:', models[i], error.status, error.message);
+      if (i < models.length - 1) continue;
+      if (error.status === 429) throw new Error('AI limit reached. Please try again later.');
+      throw new Error('AI is busy or slow. Please try again.');
     }
   }
 };
